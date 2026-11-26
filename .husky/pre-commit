@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+pnpm exec lint-staged
+node .claude/hooks/rules-audit.mjs --staged

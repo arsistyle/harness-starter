@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+    # Nothing here affects the app build
+    paths-ignore:
+      - 'CLAUDE.md'
+      - '**/CLAUDE.md'
+      - 'docs/**'
+      - 'README.md'
+      - '.claude/**'
+
+jobs:
+  ci:
+    name: Lint, Audit & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the rules audit measures against the merge-base
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Only files changed in the PR; the whole repo is checked locally (pnpm run verify).
+      - name: Lint & format (changed files)
+        run: |
+          git diff --name-only --diff-filter=d origin/${{ github.base_ref }}...HEAD > changed.txt
+          grep -E '\.(ts|tsx)$' changed.txt | xargs -r pnpm exec eslint --no-warn-ignored
+          grep -E '\.(ts|tsx|js|mjs|json|md|css|yml|yaml)$' changed.txt | xargs -r pnpm exec prettier --check --ignore-unknown
+
+      - name: Rules audit
+        run: node .claude/hooks/rules-audit.mjs --base origin/${{ github.base_ref }}
+
+      # Never the full suite: only the tests affected by the PR diff.
+      - name: Tests (changed files)
+        run: pnpm exec vitest run --changed origin/${{ github.base_ref }}

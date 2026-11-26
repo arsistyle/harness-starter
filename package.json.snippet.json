@@ -1,0 +1,15 @@
+{
+  "_comment": "Merge into the new project's package.json. Also install: husky is-ci lint-staged prettier eslint typescript-eslint eslint-plugin-i18next vitest jsdom @testing-library/react",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint",
+    "format": "prettier --check .",
+    "check": "prettier --write . && eslint --fix",
+    "verify": "prettier --check . && eslint && tsc",
+    "prepare": "is-ci || husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{json,md,css}": ["prettier --write"]
+  }
+}

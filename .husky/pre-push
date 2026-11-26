@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+node .claude/hooks/rules-audit.mjs --base origin/develop
+pnpm audit --audit-level=high
+pnpm exec tsc

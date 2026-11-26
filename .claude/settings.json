@@ -1,0 +1,67 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push *main*)",
+      "Bash(git push *master*)",
+      "Bash(git push *develop*)",
+      "Bash(git checkout *main*)",
+      "Bash(git checkout *master*)",
+      "Bash(git merge *main*)",
+      "Bash(git merge *master*)",
+      "Bash(git merge *develop*)",
+      "Bash(git rebase *main*)",
+      "Bash(git rebase *master*)",
+      "Bash(git rebase *develop*)",
+      "Bash(git branch -*d*main*)",
+      "Bash(git branch -*d*master*)",
+      "Bash(git branch -*d*develop*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/block-npm.mjs"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/rules-audit.mjs --publish-gate",
+            "statusMessage": "GATE 2 — checking the branch audit before publishing…"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/lint-on-write.mjs",
+            "statusMessage": "Linting the file you just touched…"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/rules-audit.mjs --hook",
+            "statusMessage": "GATE 2 — reviewing the branch against the exit checklist…"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true,
+    "impeccable@impeccable": true,
+    "playwright@claude-plugins-official": true,
+    "ponytail@ponytail": true
+  }
+}
